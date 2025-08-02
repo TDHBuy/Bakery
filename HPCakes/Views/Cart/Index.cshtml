@@ -1,0 +1,371 @@
+﻿@model List<HPCakes.Controllers.CartController.CartItem>
+
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Temp/_MyLayout.cshtml";
+    var allToppings = ViewBag.AllToppings as List<HPCakes.Models.Topping>;
+}
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    // Khai báo biến totalDiscount ở phạm vi toàn cục để có thể sử dụng ở nhiều nơi
+    var totalDiscount = 0;
+    // Hàm tính toán tổng thành tiền của tất cả các sản phẩm
+    function calculateTotalPrice() {
+        var totalPrice = 0;
+        $(".productQuantity").each(function () {
+            var quantity = parseInt($(this).val() || "1");
+            var priceString = $(this).closest("tr").find(".productPrice").text();
+            var price = parseFloat(priceString.replace(" vnđ", "").replace(",", ""));
+            var productTotalPrice = quantity * price;
+            $(this).closest("tr").find(".productTotalPrice").text(productTotalPrice.toLocaleString('en-US') + " vnđ");
+            totalPrice += productTotalPrice; // Tính tổng giá trị của các sản phẩm
+        });
+        return totalPrice;
+    }
+
+    // Hàm cập nhật tổng thành tiền và tổng tiền cần thanh toán
+    //function updateTotals() {
+    //    var totalBeforeDiscount = calculateTotalPrice();
+    //    $(".sub_total span").text(totalBeforeDiscount.toLocaleString('en-US') + " vnđ");
+    //    $(".total span").text(totalBeforeDiscount.toLocaleString('en-US') + " vnđ"); // Cập nhật tổng tiền cần thanh toán dựa trên tổng giá trị của sản phẩm
+    //}
+    function updateTotals() {
+        var totalBeforeDiscount = calculateTotalPrice();
+        $(".sub_total span").text(totalBeforeDiscount.toLocaleString('en-US') + " vnđ");
+
+        // Tính toán giá trị sau khi giảm giá
+        var totalAfterDiscount = totalBeforeDiscount - totalDiscount;
+        if (totalAfterDiscount < 0) totalAfterDiscount = 0;
+
+        $(".total span").text(totalAfterDiscount.toLocaleString('en-US') + " vnđ");
+    }
+
+    $(document).ready(function () {
+        updateTotals();
+        // Sự kiện khi số lượng sản phẩm thay đổi
+        $(".productQuantity").on('input', function () {
+            clearVouchers();
+            updateTotalPrice(this);
+        });
+
+        // Sự kiện khi rời khỏi ô số lượng
+        $(".productQuantity").on('blur', function () {
+            if ($(this).val() === "") {
+                $(this).val("1");
+                updateTotalPrice(this);
+            }
+        });
+
+        // Hàm cập nhật thành tiền của sản phẩm
+        function updateTotalPrice(input) {
+            /*updateTotals();*/
+            var quantity = parseInt($(input).val() || "1");
+            var priceString = $(input).closest("tr").find(".productPrice").text();
+            var price = parseFloat(priceString.replace(" vnđ", "").replace(",", ""));
+            var totalPrice = quantity * price;
+            $(input).closest("tr").find(".productTotalPrice").text(totalPrice.toLocaleString('en-US') + " vnđ");
+
+            // Sau khi cập nhật, gọi hàm cập nhật tổng số tiền
+            updateTotals();
+        }
+    });
+    ////////////////////////////////////////////
+    $(document).ready(function () {
+        var voucherValue = 0;
+        var totalBeforeDiscount = calculateTotalPrice();
+        var totalAfterDiscount = calculateTotalPrice();
+
+        // Tải và cập nhật danh sách voucher khi trang được tải
+        loadAppliedVouchers();
+        // Cập nhật giao diện sau khi đã có thông tin voucher
+        updateTotals();
+
+        $('#useVoucherBtn').click(function (e) {
+            e.preventDefault(); // Ngăn chặn hành động mặc định của nút submit
+            var voucher = $('#voucherInput').val(); // Lấy giá trị từ input voucher
+            var currentAfterDiscount = totalBeforeDiscount - totalDiscount;
+            // Gửi yêu cầu AJAX
+            $.ajax({
+                url: '/Cart/CheckVoucherChain', // Đường dẫn đến controller action để kiểm tra voucher
+                type: 'POST',
+                data: {
+                    voucher_code: voucher,
+                    onCartAmount: currentAfterDiscount
+                }, // Dữ liệu gửi đi: voucher
+                success: function (response) {
+                    if (response.status) {
+                        alert('Voucher hợp lệ! Hóa đơn được giảm: ');
+
+                        // Tính toán giảm giá và cập nhật tổng tiền cần thanh toán
+                        /*totalBeforeDiscount = parseFloat($(".sub_total span").text().replace(" vnđ", "").replace(",", ""));*/
+                        //voucherValue = parseFloat(response.voucherValue); // Chuyển giá trị voucher về số
+                        //var discount = totalBeforeDiscount * voucherValue / 100.0;
+                        //totalAfterDiscount = totalBeforeDiscount - discount;
+
+                        // Hiển thị tổng tiền cần thanh toán sau khi được giảm giá
+                        $(".total span").text(response.onCartAmount.toLocaleString('en-US') + " vnđ");
+                    } else {
+                        alert(response.message);
+                    }
+                }
+            });
+        });
+
+        $('.pest_btn').click(function (e) {
+            e.preventDefault();
+            var cartItems = [];
+            $("tr[data-product-id]").each(function () {
+                var productId = $(this).data("product-id");
+                var quantity = $(this).find(".productQuantity").val();
+                cartItems.push({
+                    ProductId: productId,
+                    Quantity: quantity,
+                    Voucher: totalDiscount,
+                    Subtotal: totalBeforeDiscount,
+                    Total: calculateTotalPrice() - totalDiscount
+                });
+            });
+
+            $.ajax({
+                url: '/Cart/CheckOut',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(cartItems),
+                success: function (response) {
+                    if (response.success) {
+                        window.location.href = '/thanh-toan';
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('Đã xảy ra lỗi!');
+                }
+            });
+        });
+
+    });
+    /////////////////////////////////////////////
+    // Xóa sản phẩm khỏi giỏ hàng
+    function removeFromCart(productId) {
+        if (confirm("Bạn có chắc chắn muốn xóa sản phẩm này không?")) {
+            $.ajax({
+                url: "/Cart/RemoveFromCart",
+                type: "POST",
+                data: { productId: productId },
+                success: function (response) {
+                    location.reload();
+                },
+                error: function () {
+                    alert("Error removing product from cart!");
+                }
+            });
+        }
+    }
+    ///////////////////////////
+    // Hàm lấy và hiển thị danh sách voucher đã áp dụng
+    function loadAppliedVouchers() {
+        $.ajax({
+            url: '/Cart/GetVouchersList',
+            type: 'GET',
+            success: function (response) {
+                var vouchersList = $('#appliedVouchersList');
+                vouchersList.empty(); // Xóa danh sách cũ
+                console.log(response);
+
+                var calculateDiscount = 0; // Biến để tính tổng tiền discount
+
+                if (response && response.length > 0) {
+                    $.each(response, function (index, voucherItem) {
+                        // Xác định biểu tượng và văn bản hiển thị dựa trên loại voucher
+                        var badgeClass = 'badge-primary'; // Mặc định
+                        var discountText = '';
+                        var voucherIcon = '';
+                        var voucher = voucherItem.voucher;
+                        var disCountAmount = voucherItem.disCountAmount;
+                        console.log(voucherItem);
+
+                        // Cộng dồn giá trị discount
+                        calculateDiscount += parseFloat(disCountAmount || 0);
+
+                        if (voucher.voucher_type == "PERCENTAGE") {
+                            badgeClass = 'badge-success';
+                            discountText = disCountAmount + 'vnđ';
+                            voucherIcon = '<i class="fas fa-percent mr-1"></i>'; // Biểu tượng phần trăm
+                        } else if (voucher.voucher_type == "FREESHIPPING") {
+                            badgeClass = 'badge-info';
+                            discountText = 'Miễn phí vận chuyển';
+                            voucherIcon = '<i class="fas fa-truck mr-1"></i>'; // Biểu tượng vận chuyển
+                        } else {
+                            // Trường hợp mặc định hoặc các loại voucher khác (ví dụ: fixed)
+                            discountText = voucher.discount_value + 'vnđ';
+                            voucherIcon = '<i class="fas fa-tag mr-1"></i>'; // Biểu tượng thẻ
+                        }
+
+                        var voucherItem = $('<li class="list-group-item d-flex justify-content-between align-items-center">')
+                            .append(
+                                $('<div>').html(voucherIcon + ' ' + voucher.code + ' - ' + voucher.description),
+                                $('<span class="badge ' + badgeClass + ' badge-pill">')
+                                    .html(discountText),
+                                $('<button class="btn btn-sm btn-danger ml-2">')
+                                    .text('Xóa')
+                                    .click(function () {
+                                        removeVoucher(voucher.code);
+                                    })
+                            );
+                        vouchersList.append(voucherItem);
+                    });
+
+                    // Hiển thị container nếu có voucher
+                    $('.voucher-list-container').show();
+                } else {
+                    // Ẩn container nếu không có voucher
+                    $('.voucher-list-container').hide();
+                }
+                totalDiscount = calculateDiscount;
+                console.log("Total Discount: " + totalDiscount);
+                updateTotals();
+            },
+            error: function (error) {
+                console.error('Lỗi khi tải danh sách voucher:', error);
+                $('.voucher-list-container').hide();
+                totalDiscount = 0;
+                // Cập nhật tổng tiền khi có lỗi
+                updateTotals();
+            }
+        });
+    }
+    // Hàm xóa voucher
+    function removeVoucher(voucherCode) {
+        $.ajax({
+            url: '/Cart/RemoveVoucher',
+            type: 'POST',
+            data: { voucherCode: voucherCode },
+            success: function (response) {
+                if (response.success) {
+                    // Tải lại danh sách voucher
+                    loadAppliedVouchers();
+                    // Cập nhật tổng tiền
+                    updateTotals();
+                } else {
+                    alert(response.message);
+                }
+            }
+        });
+    }
+
+    function clearVouchers() {
+        $.ajax({
+            url: '/Cart/ClearVouchers',
+            type: 'POST',
+            data: {},
+            success: function (response) {
+                if (response.success) {
+                    loadAppliedVouchers();
+                } else {
+                    alert(response.message);
+                }
+            }
+        })
+    }
+
+    $(document).ready(function () {
+        // Gọi hàm tải danh sách voucher khi trang được tải
+        loadAppliedVouchers();
+
+        // Cập nhật lại danh sách voucher sau khi thêm voucher mới
+        $('#useVoucherBtn').click(function () {
+            // Sau khi AJAX xử lý voucher thành công
+            setTimeout(loadAppliedVouchers, 500); // Đợi AJAX xử lý voucher hoàn tất
+        });
+    });
+</script>
+
+<!--================Cart Table Area =================-->
+<section class="cart_table_area p_100">
+    <div class="container">
+        <div class="table-responsive">
+            <table class="table" style="margin-top:65px">
+                <thead>
+                    <tr>
+                        <th scope="col">Ảnh Minh Họa</th>
+                        <th scope="col">Tên Sản Phẩm</th>
+                        <th scope="col">Giá Tiền</th>
+                        <th scope="col">Số Lượng</th>
+                        <th scope="col">Thành Tiền</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr data-product-id="@item.ProductId">
+                            <td>
+                                <img src="~/img/@item.ImagePath" style="width: 150px; height: 150px;" />
+
+                            </td>
+                            <td>
+                                <strong>@item.DisplayName</strong>
+                                @if (item.SelectedToppingIds != null && item.SelectedToppingIds.Any())
+                                {
+                                    <div style="font-size: 0.9em; color: gray;">
+                                        Topping:
+                                        @string.Join(", ",
+                                            item.SelectedToppingIds.Select(id =>
+                                            {
+                                                var topping = allToppings.FirstOrDefault(t => t.Id == id);
+                                                return topping != null ? topping.Name : "";
+                                            })
+                                        )
+                                    </div>
+                                }
+
+                            </td>
+                            <td class="productPrice">@item.UnitPrice.ToString("N0") vnđ</td>
+                            <td><input type="number" class="productQuantity" value="@item.Quantity" min="1" step="1" /></td>
+                            <td class="productTotalPrice">@item.Total.ToString("N0") vnđ</td>
+                            <td><button class="btn btn-danger" onclick="removeFromCart(@item.ProductId)">Xóa</button></td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+        <div class="row cart_total_inner">
+            <div class="col-lg-7">
+                <div class="voucher-list-container">
+                    <h5>Voucher đã áp dụng</h5>
+                    <ul id="appliedVouchersList" class="list-group">
+                        <!-- Danh sách voucher sẽ được thêm vào đây -->
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="cart_total_text">
+                    <div class="cart_head">
+                        Tổng Tiền Giỏ Hàng
+                    </div>
+                    <form class="form-inline">
+                        <div class="form-group flex-grow-1">
+                            <input type="text" id="voucherInput" class="form-control flex-grow-1" placeholder="Voucher">
+                        </div>
+                        <button type="submit" id="useVoucherBtn" class="btn btn_coupon">Sử dụng</button>
+                    </form>
+                    <div class="sub_total">
+                        <h5>Tổng tiền trước giảm giá<span></span></h5>
+                    </div>
+                    <div class="total">
+                        <h4>Tổng tiền cần thanh toán<span></span></h4>
+                    </div>
+                    <div class="cart_footer">
+                        <button type="button" class="pest_btn">Tiến hành Thanh Toán</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!--================End Cart Table Area =================-->

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="079a30f07f1440158e657ca2b339314f" Name="Diagram1" ZoomLevel="74">
+        <EntityTypeShape EntityType="cakeshopModel.category" Width="1.5" PointX="1.5" PointY="11" IsExpanded="true" />
+        <EntityTypeShape EntityType="cakeshopModel.category_news" Width="1.5" PointX="2.75" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="cakeshopModel.menu" Width="1.5" PointX="5.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="cakeshopModel.news" Width="1.5" PointX="5" PointY="4" IsExpanded="true" />
+        <EntityTypeShape EntityType="cakeshopModel.product" Width="1.5" PointX="0.75" PointY="6.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="cakeshopModel.team" Width="1.5" PointX="8.75" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="cakeshopModel.contact_us" Width="1.5" PointX="7.75" PointY="0.75" IsExpanded="true" />
+        <AssociationConnector Association="cakeshopModel.FK_product_category" ManuallyRouted="false" />
+        <AssociationConnector Association="cakeshopModel.FK_news_category_news" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="cakeshopModel.orders_detail" Width="1.5" PointX="6" PointY="8.625" />
+        <AssociationConnector Association="cakeshopModel.FK_orders_detail_product" />
+        <EntityTypeShape EntityType="cakeshopModel.order" Width="1.5" PointX="3.75" PointY="10.375" />
+        <AssociationConnector Association="cakeshopModel.FK_orders_detail_orders" />
+        <EntityTypeShape EntityType="cakeshopModel.news_comments" Width="1.5" PointX="7.25" PointY="4" />
+        <AssociationConnector Association="cakeshopModel.FK_news_comments_news" />
+        <AssociationConnector Association="cakeshopModel.FK_news_comments_news_comments" />
+        <EntityTypeShape EntityType="cakeshopModel.voucher" Width="1.5" PointX="9.75" PointY="0.75" />
+        <EntityTypeShape EntityType="cakeshopModel.bill" Width="1.5" PointX="9.75" PointY="3.75" />
+        <EntityTypeShape EntityType="cakeshopModel.ProductTopping" Width="1.5" PointX="3" PointY="0.875" />
+        <EntityTypeShape EntityType="cakeshopModel.Topping" Width="1.5" PointX="0.75" PointY="0.875" />
+        <AssociationConnector Association="cakeshopModel.FK__ProductTo__Produ__5AB9788F" />
+        <AssociationConnector Association="cakeshopModel.FK__ProductTo__Toppi__5BAD9CC8" />
+        <AssociationConnector Association="cakeshopModel.FK_Topping" />
+        <EntityTypeShape EntityType="cakeshopModel.my_voucher_usages" Width="1.5" PointX="6" PointY="12.75" />
+        <EntityTypeShape EntityType="cakeshopModel.my_vouchers" Width="1.5" PointX="3.75" PointY="14.75" />
+        <AssociationConnector Association="cakeshopModel.FK_voucher_usages_order" />
+        <AssociationConnector Association="cakeshopModel.FK_voucher_usages_voucher" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

@@ -1,0 +1,249 @@
+﻿@model HPCakes.Models.product
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Areas/admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="panel panel-red">
+                <div class="panel-heading" style="background-color: #f195b2; border-color: #f195b2">
+                    Thêm mới Sản phẩm
+                </div>
+                <!-- /.panel-heading -->
+                <div class="panel-body">
+                    @using (Html.BeginForm("Create", "products", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-horizontal">
+
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                            <div class="form-group">
+                                @Html.Label("Danh mục", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @*/Html.EditorFor(model => model.categoryid, new { htmlAttributes = new { @class = "form-control" } })/*@
+                                    @Html.DropDownListFor(model => model.categoryid, (SelectList)ViewBag.Category, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.categoryid, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("Tên sản phẩm", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", @required = true } })
+                                    @Html.ValidationMessageFor(model => model.name, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                @Html.Label("Giá", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @Html.EditorFor(model => model.price, new { htmlAttributes = new { @class = "form-control", @required = true, @type = "number" } })
+                                    @Html.ValidationMessageFor(model => model.price, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("Hình đại diện", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-4">
+                                    <div id="imageContainer" style="width: 350px; height: 250px; border: 1px solid #ccc; background-size: cover; background-position: center center; background-repeat: no-repeat;"></div>
+                                    <input type="file" name="img" id="img" accept=".jpg,.png,.gif,.jpeg,.bmp" onchange="previewImage(event)" style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("Mô tả", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @Html.TextAreaFor(model => model.description, new { htmlAttributes = new { @class = "form-control", @required = true } })
+                                    @Html.ValidationMessageFor(model => model.description, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.meta, htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @Html.EditorFor(model => model.meta, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.meta, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.size, htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @Html.EditorFor(model => model.size, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.size, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("Chọn Topping", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    <div id="selectedToppings" class="tag-container">
+                                        <!-- Nơi hiển thị các topping đã chọn -->
+                                        @if (Model.SelectedToppings != null && Model.SelectedToppings.Any())
+                                        {
+                                            foreach (var topping in ViewBag.ToppingsData as List<SelectListItem>)
+                                            {
+                                                if (Model.SelectedToppings.Contains(Convert.ToInt64(topping.Value)))
+                                                {
+                                                    <span class="tag">
+                                                        @topping.Text
+                                                        <span class="remove-tag" data-id="@topping.Value">×</span>
+                                                    </span>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                    <!-- Nút + để hiển thị danh sách chọn topping -->
+                                    <button type="button" id="addToppingBtn" class="btn btn-success">+</button>
+
+                                    <!-- Dropdown list ẩn, chỉ hiển thị khi bấm dấu + -->
+                                    <!-- Dropdown list ẩn, chỉ hiển thị khi bấm dấu + -->
+                                    <select id="toppingList" class="form-control" style="display: none;">
+                                        <option value="">-- Chọn Topping --</option>
+                                        @foreach (var topping in ViewBag.ToppingsData as List<SelectListItem>)
+                                        {
+                                            <option value="@topping.Value">@topping.Text</option>
+                                        }
+                                    </select>
+
+
+
+                                    <!-- Input ẩn để lưu danh sách topping đã chọn vào model -->
+                                    @*<input type="hidden" id="SelectedToppings" name="SelectedToppings" value="@string.Join(",", Model.SelectedToppings ?? new List<long>())" />*@
+                                    <div id="selectedToppingsContainer">
+                                        @if (Model.SelectedToppings != null)
+                                        {
+                                            foreach (var toppingId in Model.SelectedToppings)
+                                            {
+                                                <input type="hidden" name="SelectedToppings" value="@toppingId" />
+                                            }
+                                        }
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="form-group">
+                                @Html.Label("Hiển thị", htmlAttributes: new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    @{
+                                        bool hide = true;
+                                    }
+                                    @Html.CheckBoxFor(model => hide)
+
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-offset-2 col-md-10">
+                                    <input type="submit" value="Lưu" class="btn btn-primary" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div>
+                        @Html.ActionLink("Quay lại", "Index")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section _Footer
+{
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="~/Areas/admin/Content/ckfinder/ckfinder.js"></script>
+    <script src="~/Areas/admin/Content/ckeditor/ckeditor.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // CKEditor initialization
+            var editor = CKEDITOR.replace("description", { height: '600px' });
+            customConfig: '/Areas/admin/Content/ckeditor/config.js';
+
+            // Auto-generate meta description from product name
+            $("#name").keyup(function () {
+                var text = $.trim($(this).val().toLowerCase());
+                var text_create;
+                text_create = text.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a")
+                    .replace(/\ /g, '-')
+                    .replace(/đ/g, "d")
+                    .replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y")
+                    .replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u")
+                    .replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ.+/g, "o")
+                    .replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ.+/g, "e")
+                    .replace(/ì|í|ị|ỉ|ĩ/g, "i");
+                $('#meta').val(text_create);
+            }).keyup();
+
+            // Preview Image
+            function previewImage(event) {
+                var reader = new FileReader();
+                reader.onload = function () {
+                    var output = document.getElementById('imageContainer');
+                    output.style.backgroundImage = "url('" + reader.result + "')";
+                    output.style.display = 'block'; // Hiển thị hình ảnh sau khi đã chọn
+                };
+                reader.readAsDataURL(event.target.files[0]);
+            }
+
+            // Topping Selection
+            $("#addToppingBtn").click(function () {
+                // Kiểm tra nếu dropdown đang ẩn, thì hiện nó
+                if ($("#toppingList").is(":visible")) {
+                    $("#toppingList").hide(); // Nếu đang hiển thị thì ẩn
+                } else {
+                    $("#toppingList").show(); // Nếu đang ẩn thì hiển thị
+                }
+            });
+
+            // Khi chọn topping từ danh sách
+            $("#toppingList").change(function () {
+                var selectedValue = $(this).val();
+                var selectedText = $("#toppingList option:selected").text();
+
+                if (selectedValue && selectedText) {
+                    // Thêm topping vào danh sách tag
+                    $("#selectedToppings").append(`
+                            <span class="tag">
+                                ${selectedText}
+                                <span class="remove-tag" data-id="${selectedValue}">×</span>
+                            </span>
+                        `);
+
+                    // Cập nhật input ẩn để gửi dữ liệu
+                    var selectedToppings = $("#SelectedToppings").val().split(",");
+                    selectedToppings.push(selectedValue);
+                    $("#SelectedToppings").val(selectedToppings.join(","));
+
+                    // Xóa topping đã chọn khỏi dropdown
+                    $("#toppingList option[value='" + selectedValue + "']").remove();
+
+                    // Reset dropdown
+                    $("#toppingList").val(""); // Reset dropdown sau khi chọn
+                }
+            });
+
+            // Khi bấm vào dấu "×" để xóa topping đã chọn
+            $(document).on("click", ".remove-tag", function () {
+                var toppingId = $(this).data("id");
+                var toppingText = $(this).parent().text().trim().slice(0, -2); // Lấy text mà không lấy dấu ×
+
+                // Xóa tag khỏi danh sách hiển thị
+                $(this).parent().remove();
+
+                // Thêm lại topping vào dropdown
+                $("#toppingList").append(`<option value="${toppingId}">${toppingText}</option>`);
+
+                // Cập nhật lại input ẩn
+                var selectedToppings = $("#SelectedToppings").val().split(",").filter(id => id != toppingId);
+                $("#SelectedToppings").val(selectedToppings.join(","));
+            });
+
+
+        });
+    </script>
+}
+
+

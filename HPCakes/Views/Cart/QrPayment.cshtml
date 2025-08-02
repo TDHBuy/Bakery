@@ -1,0 +1,170 @@
+﻿@{
+    ViewData["Title"] = "Thanh toán qua mã QR";
+    Layout = "~/Views/Temp/_MyLayout.cshtml";
+}
+
+<div class="payment-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="payment-container text-center">
+                    <h2 class="page-title">Quét mã QR để thanh toán</h2>
+
+                    <div class="qr-container">
+                        <img src="~/img/my-qr/qrcode.png" alt="Mã QR thanh toán" />
+                    </div>
+
+                    <div class="payment-info">
+                        <h4>Thông tin thanh toán</h4>
+                        <p class="amount">@ViewBag.Total VNĐ</p>
+
+                        <div class="bank-info">
+                            <p><strong>Chủ tài khoản:</strong> Tran Duc Huy</p>
+                            <p><strong>Số tài khoản:</strong> 0398757024</p>
+                            <p><strong>Ngân hàng:</strong> Momo</p>
+                        </div>
+
+                        <p><strong>Nội dung chuyển khoản:</strong></p>
+                        <p>@ViewBag.CustomerName - @ViewBag.Phone</p>
+                    </div>
+
+                    <div class="payment-notice">
+                        <i class="fa fa-info-circle"></i>
+                        Vui lòng chụp màn hình biên lai sau khi chuyển khoản và gửi qua Zalo/Facebook của shop
+                    </div>
+
+                    <button class="confirm-btn" onclick="confirmPayment()">
+                        Xác nhận đã thanh toán
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .payment-page {
+        background-color: #f8f9fa;
+        padding: 30px 0;
+        min-height: 100vh;
+    }
+
+    .payment-container {
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        color: #333;
+        font-size: 28px;
+        margin-bottom: 30px;
+        font-weight: 600;
+    }
+
+    .qr-container {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin: 20px auto;
+        max-width: 320px;
+    }
+
+    .qr-container img {
+        width: 100%;
+        height: auto;
+        border: 1px solid #eee;
+        padding: 10px;
+    }
+
+    .payment-info {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        margin: 20px 0;
+        border: 1px solid #e9ecef;
+    }
+
+    .payment-info h4 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .payment-info p {
+        margin-bottom: 10px;
+        color: #444;
+        font-size: 16px;
+    }
+
+    .payment-info strong {
+        color: #2c3e50;
+    }
+
+    .amount {
+        font-size: 24px;
+        color: #e74c3c;
+        font-weight: bold;
+    }
+
+    .bank-info {
+        background: #e8f4fd;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+    }
+
+    .payment-notice {
+        background: #fff3cd;
+        color: #856404;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border: 1px solid #ffeeba;
+    }
+
+    .confirm-btn {
+        background: #28a745;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 25px;
+        border: none;
+        font-size: 16px;
+        transition: all 0.3s;
+        margin-top: 20px;
+    }
+
+    .confirm-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .payment-container {
+            padding: 15px;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+
+        .payment-info {
+            padding: 15px;
+        }
+    }
+</style>
+
+
+<script>
+    function confirmPayment() {
+        if (confirm('Bạn xác nhận đã hoàn tất thanh toán?')) {
+            alert('Cảm ơn bạn đã đặt hàng! Chúng tôi sẽ kiểm tra và xác nhận đơn hàng của bạn sớm nhất.');
+            window.location.href = '/trang-chu';
+        }
+    }
+</script>

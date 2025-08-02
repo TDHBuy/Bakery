@@ -1,0 +1,161 @@
+﻿@model List<HPCakes.Models.bill>
+
+@{
+    var subtotal = Model.Last().subtotal;
+    var total = Model.Last().total;
+    var voucher = Model.Last().voucher;
+}
+
+@{
+    ViewBag.Title = "Bill";
+    Layout = "~/Views/Temp/_MyLayout.cshtml";
+}
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+
+</script>
+
+<section class="billing_details_area p_100">
+    <div class="container">
+        <div class="return_option">
+            <h4>Returning customer? <a href="#">Click here to login</a></h4>
+        </div>
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="main_title">
+                    <h2>Billing Details</h2>
+                </div>
+                <div class="billing_form_area">
+                    <form class="billing_form row" action="" method="post" id="contactForm" novalidate="novalidate">
+                        <div class="form-group col-md-6">
+                            <label for="first">First Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="First Name">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="last">Last Name *</label>
+                            <input type="text" class="form-control" id="last" name="lastname" placeholder="Last Name">
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="address">Address *</label>
+                            <input type="text" class="form-control" id="address" name="address" placeholder="Street Address">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="email">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="Email Address">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="phone">Phone *</label>
+                            <input type="text" class="form-control" id="phone" name="phone" placeholder="Phone numbers">
+                        </div>
+                        <div class="select_check2 col-md-12">
+                            <div class="creat_account">
+                                <input type="checkbox" id="f-option2" name="selector">
+                                <label for="f-option2">Ship to a different address?</label>
+                                <div class="check"></div>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="phone">Order Notes</label>
+                            <textarea class="form-control" name="message" id="message" rows="1" placeholder="Note about your order. e.g. special note for delivery"></textarea>
+                        </div>
+                        <input type="hidden" id="Total" name="Total" value="@total" />
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="order_box_price">
+                    <div class="main_title">
+                        <h2>Your Order</h2>
+                    </div>
+                    <div class="payment_list">
+                        <div class="price_single_cost">
+                            <h5>Sản phẩm<span>Total</span></h5>
+                            @foreach (var i in Model)
+                            {
+                                <h5 class="show_product"> - @i.name - SL: @i.quantity<span class="product_price">@i.price vnđ</span><br /></h5>
+                            }
+                            <h4 class="subtotal_bill">Tổng cộng<span>@subtotal vnđ</span></h4>
+                            <h5 class="voucher">Mã giảm giá<span>giảm @voucher vnđ</span></h5>
+                            <h5>Phí giao hàng<span class="text_f">Miễn phí</span></h5>
+                            <h3 class="total_bill">Số tiền phải thanh toán<span>@total vnđ</span></h3>
+                        </div>
+                        <div id="accordion" class="accordion_area">
+                            <div class="card">
+                                <div class="card-header" id="headingTwo">
+                                    <h5 class="mb-0">
+                                        <input type="radio" name="paymentMethod" value="direct" id="directPayment" />
+                                        <label for="directPayment">Thanh toán trực tiếp</label>
+                                    </h5>
+                                </div>
+                                <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordion">
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header" id="headingThree">
+                                    <h5 class="mb-0">
+                                        <input type="radio" name="paymentMethod" value="online" id="onlinePayment" />
+                                        <label for="onlinePayment">Thanh toán trực tuyến</label>
+                                    </h5>
+                                </div>
+                                <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordion">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" id="submitBtn" class="btn pest_btn">Đặt hàng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    $(document).ready(function() {
+        $('#submitBtn').click(function () {
+            var selectedPaymentMethod = $('input[name="paymentMethod"]:checked').val();
+
+            if (!selectedPaymentMethod) {
+                alert('Vui lòng chọn phương thức thanh toán.');
+                return;
+            }
+
+            //if (selectedPaymentMethod === 'online') {
+            //    alert('Chức năng hiện đang lỗi, mong quý khách thông cảm');
+            //    return;
+            //}
+
+            var formData = {
+                Name: $('#name').val(),
+                Phone: $('#phone').val(),
+                Address: $('#address').val(),
+                Total: $('#Total').val(),
+                TypePayment: selectedPaymentMethod,
+            };
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Orders", "Cart")',
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        if (response.redirectUrl) {
+                            window.location.href = response.redirectUrl;
+                        } else {
+                            alert('Đặt hàng thành công.');
+                            window.location.href = '/trang-chu';
+                        }
+                        // Redirect hoặc xử lý khác sau khi thanh toán thành công
+                    } else {
+                        alert('Đặt hàng thất bại: ' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra. Vui lòng thử lại.');
+                }
+            });
+        });
+    });
+</script>
+
+
